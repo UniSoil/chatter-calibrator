@@ -90,6 +90,25 @@ key.Q: 35
 6. В отчёте всегда печатается **самый быстрый честный повтор**. Если он близко к окну — окно
    применять нельзя, клавиатуре нужен новый переключатель, а не фильтр построже.
 
+### Предупреждение SmartScreen
+
+Программа не подписана платным сертификатом, поэтому Windows может один раз показать синее окно
+«Windows защитила ваш компьютер» или «Неизвестный издатель». Это не вирус: так Windows
+обращается с любым новым и неподписанным файлом.
+
+1. Нажми **«Подробнее»** (More info).
+2. Затем **«Выполнить всё равно»** (Run anyway).
+
+**Как убедиться, что файл не подменён:** рядом с архивом в релизе лежит `SHA256SUMS.txt`. Сравни
+хэш скачанного архива с тем, что в файле:
+
+```powershell
+Get-FileHash .\chatter-calibrator-windows.zip -Algorithm SHA256
+```
+
+Если хэши совпали — это ровно тот архив, который собрал CI из этого репозитория. Как получить
+подпись (и почему для жителя России это почти нереально) — в [docs/CODE-SIGNING.md](docs/CODE-SIGNING.md).
+
 ### Ограничения, честно
 
 * Калибратор **ничего не фильтрует** — это измерительный прибор и генератор конфигов.
@@ -177,6 +196,25 @@ existing file and keeps your other settings:
 5. A key with fewer than **20 presses** is left alone.
 6. The report prints the **narrowest honest repeat**: if it is close to a window, do not apply that
    window — the switch needs replacing, not tighter filtering.
+
+### SmartScreen warning
+
+The executable is not signed with a paid certificate, so Windows may show the blue "Windows
+protected your PC" / "Unknown publisher" prompt once. It is not a virus: this is how Windows treats
+any new, unsigned file.
+
+1. Click **More info**.
+2. Click **Run anyway**.
+
+**To be sure the file was not tampered with**, the release ships `SHA256SUMS.txt`. Compare hashes:
+
+```powershell
+Get-FileHash .\chatter-calibrator-windows.zip -Algorithm SHA256
+```
+
+Matching hashes mean the archive is exactly the one CI built from this repository. How to get a real
+signature (and why it is nearly impossible from Russia) — see
+[docs/CODE-SIGNING.md](docs/CODE-SIGNING.md).
 
 ### Limitations
 

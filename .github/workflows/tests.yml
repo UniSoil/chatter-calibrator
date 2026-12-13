@@ -44,7 +44,14 @@ jobs:
           Copy-Item README.md dist\README.md
           Copy-Item LICENSE dist\LICENSE
           Compress-Archive -Path dist\* -DestinationPath chatter-calibrator-windows.zip
+      - name: checksums
+        run: |
+          $hash = (Get-FileHash chatter-calibrator-windows.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  chatter-calibrator-windows.zip" | Out-File -Encoding ascii -NoNewline SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
       - name: attach to release
         uses: softprops/action-gh-release@v2
         with:
-          files: chatter-calibrator-windows.zip
+          files: |
+            chatter-calibrator-windows.zip
+            SHA256SUMS.txt
