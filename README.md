@@ -1,78 +1,66 @@
-# chatter-calibrator
+# Калибратор клавиатуры · Keyboard Calibrator
 
-**Measure your keyboard's real switch chatter and get ready-made thresholds for the debounce
-filter you already use.** One file, standard library only, no network, nothing to install.
+Замеряет реальный дребезг клавиш и выдаёт готовые цифры для фильтра, который у тебя уже стоит.
+Ничего не фильтрует сам — только измеряет.
 
-Chatter filters ship with guesses: Keyboard Chatter Blocker defaults to a global 100 ms window,
-G915-Stutter-Fix to 28 ms. Real keyboards differ — the unit this tool was written on chattered at
-**13–31 ms**, so a 28 ms window still let presses through, while a 100 ms window would have eaten
-honest fast typing. This tool measures *your* keyboard and writes the numbers into the config of
-the filter you use.
+[Русский](#русский) · [English](#english) · [Благодарности / Thanks](#благодарности-существующим-фильтрам--thanks-to-the-existing-filters)
 
-```
-$ python chatter_cal.py --measure 65 --report report.txt --emit kcb --emit-out config.txt
+---
 
-chatter-calibrator 0.1.0 — keyboard measurement report
-Recorded: 65 s of typing and holds.
+## Русский
 
-key        presses   dups dropouts    holds chatter max  honest min  verdict
-----------------------------------------------------------------------------
-Q               16      0        8       16     20.0 ms    252.7 ms  hold dropout
-S               56      0        0        0     29.9 ms    200.0 ms  chatter after release
-D               28      0        0        0           -    183.7 ms  healthy
+### С чего всё началось: Logitech G915 X
 
-Recommended settings:
-  Q          debounce window 35 ms, release hold 21 ms, protect held keys
-  S          debounce window 40 ms, release hold 24 ms
+Клавиатура была новой, из коробки, и вела себя так: `S` и `Q` давали **ложное повторное нажатие
+через 13–31 мс после отпускания**, а на `S` вдобавок **рвалось удержание** — зажатая клавиша
+отпускалась сама, и через 20 мс приходило новое нажатие. При наборе это выглядело как `thiss`
+вместо `this`, в игре — как «не бежит» и «не стрейфит», в шорткатах — как `Ctrl`, который сам
+отпустился.
 
-Safety: the narrowest honest repeat measured was 183.7 ms — the recommended windows stay well below it.
-```
+Готовые фильтры не подошли: у одного общий порог 100 мс (съедает быстрый набор), у другого 28 мс —
+для этой клавиатуры мало (дребезг до 31 мс), а обрыв удержания не лечит вообще ни один из них.
 
-## Why this exists
+Пришлось сначала **измерить** клавиатуру, а потом настроить фильтр ровно по цифрам. Этот
+репозиторий — тот же замер, упакованный так, чтобы им мог воспользоваться кто угодно.
 
-Two different defects look alike and are fixed differently:
+### Что проверяется
 
-| Defect | What the user feels | What to do |
+| Дефект | Как это ощущается | Что делают |
 |---|---|---|
-| **Chatter after release** | "thiss becomess thiis" — one tap, two characters | drop the phantom press that arrives right after a release |
-| **Hold dropout** | a held `W`/`S` stops; a shortcut with held `Ctrl` breaks | protect held keys: hold the release for a few ms and cancel it if a press follows |
+| Дребезг после отпускания | одна клавиша — два символа, `thiss` | гасят ложное нажатие сразу после отпускания |
+| Обрыв удержания | зажатая `W`/`S` перестаёт работать, рвётся `Ctrl` | придерживают отпускание и отменяют его, если следом пришло нажатие |
+| Двойной контакт | два нажатия без отпускания | гасят повторное нажатие |
 
-Most tools only fix the first one. A filter that only drops duplicate presses still lets the
-phantom *release* through, so the character stops moving mid-hold — see
-[Keyboard Chatter Blocker issue #12](https://github.com/FreneticLLC/KeyboardChatterBlocker/issues/12),
-open since 2021.
+Второй дефект не лечит большинство инструментов — поэтому в калибраторе есть задание с удержаниями.
 
-This tool measures both and tells you which one your keyboard has, per key.
+### Установка
 
-## Install
+1. Скачай архив со страницы [Releases](../../releases/latest): **`chatter-calibrator-windows.zip`**.
+2. Распакуй его **целиком** в любую папку (не запускай файл прямо из архива).
+3. Запусти **`Запуск калибратора.cmd`** — откроется окно. Всё, дальше только мышью.
 
-* Windows 10/11, Python 3.9+ (tested on 3.12).
-* No dependencies, no admin rights, no network calls.
+Python не нужен: в архиве лежит готовая программа. Если папка уже распакована, но exe нет —
+лаунчер сам найдёт установленный Python 3.9+ и запустит исходную версию.
 
-```bat
-git clone https://github.com/UniSoil/chatter-calibrator
-cd chatter-calibrator
-python chatter_cal.py --measure 65
-```
+> Для скриптов есть консольный режим: `python chatter_cal.py --measure 65 --emit kcb --emit-out config.txt`
+> (остальные ключи — `--help`).
 
-## The minute it asks for
+### Как пользоваться
 
-Three short phases, because one is not enough:
+1. При первом запуске выбери язык — **Русский** или **English**. Поменять можно в любой момент
+   кнопкой в правом верхнем углу, выбор запоминается.
+2. Выбери длительность (65 секунд хватает) и нажми **«Начать замер»**.
+3. Выполни три задания: обычный текст → повторы одной буквы → **удержания** (`W`, `S`, `A`, `D`
+   зажать на секунду, отпустить, по три раза). Третье задание не пропускай — без него обрыв
+   удержания не проявится.
+4. В отчёте посмотри вердикты по клавишам и сохрани конфиг для своего фильтра кнопкой внизу.
 
-1. **Text** (~25 s) — dense typing, catches releases that chatter.
-2. **One-letter blocks** (`щщщ оооо аааа…` / `qqq oooo aaaa…`) (~20 s) — the harshest test for the
-   keys people complain about.
-3. **Holds** (~20 s) — press and hold `W`, `S`, `A`, `D` for a second each, release, repeat.
-   Without this phase dropouts are invisible: a dropout only happens *during* a hold.
+Не переключайся во время замера в окна, запущенные **от имени администратора**: ввод в них не
+виден ни одному такому инструменту, и замер получится пустым.
 
-Prompts are available in Russian and English (`--lang ru|en`).
+### Куда положить конфиг
 
-## Applying the result
-
-### Keyboard Chatter Blocker
-
-`config.txt` next to the executable (or in its config folder). The file is `name: value` lines,
-per-key settings are `key.<NAME>`, and the measurement mode matters:
+**Keyboard Chatter Blocker** — файл `config.txt` рядом с `KeyboardChatterBlocker.exe`:
 
 ```text
 measure_from: Release
@@ -81,21 +69,8 @@ key.S: 40
 key.Q: 35
 ```
 
-```bat
-python chatter_cal.py --measure 65 --emit kcb --emit-out "C:\path\to\KeyboardChatterBlocker\config.txt"
-```
-
-`measure_from: Release` is required: this tool measures the gap **after a release**, which is what
-that mode uses. `--auto-disable game.exe` adds a program to `auto_disable_programs`.
-
-### G915-Stutter-Fix
-
-`config.json` next to the executable; the tool merges into the existing file instead of
-overwriting your other settings:
-
-```bat
-python chatter_cal.py --measure 65 --emit g915 --emit-out "C:\path\to\G915-Stutter-Fix\config.json"
-```
+**G915-Stutter-Fix** — файл `config.json` рядом с `KeyboardRepeatFilter.exe`. Калибратор
+дописывает свои цифры в существующий файл, прежние настройки не теряются:
 
 ```json
 {
@@ -105,67 +80,132 @@ python chatter_cal.py --measure 65 --emit g915 --emit-out "C:\path\to\G915-Stutt
 }
 ```
 
-`BlockRelease` is chosen because every key that showed a dropout needs protected releases.
-Switch to `BlockRepress` per profile if you only care about typing, not games.
+### Как выбираются пороги
 
-## How the numbers are chosen
+1. Ложное нажатие считается дребезгом, если пришло раньше **100 мс** после отпускания.
+2. Двойной контакт без отпускания (зазор меньше 20 мс) — тоже дребезг.
+3. Окно = **максимальный дребезг + 10 мс**, в границах **35–80 мс**.
+4. Придержка отпускания = **0.6 × окна**, в границах **20–60 мс**.
+5. Клавиша, на которой меньше **20 нажатий**, не трогается — цифр для решения нет.
+6. В отчёте всегда печатается **самый быстрый честный повтор**. Если он близко к окну — окно
+   применять нельзя, клавиатуре нужен новый переключатель, а не фильтр построже.
 
-1. A phantom press counts as chatter when it arrives **within 100 ms** of a release; presses during
-   a hold are ignored, so OS auto-repeat (every ~33 ms) never looks like a defect.
-2. Contacts that double down without any release (gap under 20 ms) count as chatter too.
-3. The recommended window is **the largest chatter gap + 10 ms**, clamped to **35–80 ms**.
-4. The release hold is **0.6 × the window**, clamped to **20–60 ms**.
-5. A key with fewer than **20 presses** is not touched — there is no data to justify a number.
-6. The report always prints the **narrowest honest repeat** it measured. If that number ever comes
-   close to a recommended window, do not apply the window: the keyboard needs a new switch, not
-   tighter filtering.
+### Ограничения, честно
 
-## Limitations, honestly
+* Калибратор **ничего не фильтрует** — это измерительный прибор и генератор конфигов.
+* Ввод в окна **от администратора** такому хуку не виден.
+* Синтетический ввод (RDP, макросы, расширялки текста) игнорируется — замер по удалённому
+  рабочему столу недействителен.
+* Игры на Raw Input и kernel-античиты не видят **любой** user-mode фильтр — это не лечится здесь.
+* Одна клавиатура за раз, без профилей по приложениям.
+* Пороги считаются по замеру в минуту; если переключатель изнашивается дальше — перемеряй.
 
-* It **does not filter anything**. It is a measuring device plus a config generator; pair it with a
-  filter.
-* The hook is a normal user-mode `WH_KEYBOARD_LL` hook: input aimed at **administrator windows** is
-  invisible to it. If you measure with an elevated app focused, you will record nothing.
-* Injected keystrokes (RDP, macros, text expanders) are ignored, so a remote-desktop session is not
-  a valid measurement.
-* Games using Raw Input or a kernel anti-cheat can be blind to any user-mode filter — no tool in
-  this space can fix that, and this one does not pretend to.
-* One keyboard at a time; no per-application profiles.
-* Thresholds are derived from a one-minute sample. Remeasure after a month if the switch keeps
-  wearing down.
+---
 
-## Tests
+## English
 
-```bat
-python -m unittest discover -s tests -v
+### Why it exists: a Logitech G915 X
+
+Out of the box, `S` and `Q` produced **a phantom press 13–31 ms after a release**, and `S` also
+**dropped holds** — a held key let go by itself, with a new press arriving 20 ms later. Typing gave
+`thiss` instead of `this`, games gave "why won't he run", shortcuts gave a `Ctrl` that released
+itself.
+
+Off-the-shelf filters did not fit: one defaults to a global 100 ms window (eats fast typing), the
+other to 28 ms (not enough here — chatter went up to 31 ms), and neither fixes a hold dropout.
+
+So the keyboard had to be **measured** first, and the filter configured from those numbers. This
+repository is the same measurement, packaged for anyone.
+
+### What it measures
+
+| Defect | How it feels | What helps |
+|---|---|---|
+| Chatter after release | one key, two characters — `thiss` | drop the phantom press right after a release |
+| Hold dropout | a held `W`/`S` stops; a held `Ctrl` breaks | hold the release for a few ms and cancel it if a press follows |
+| Contact double-bounce | two presses without a release | drop the duplicate press |
+
+Most tools only fix the first one, which is why the tool has a dedicated hold task.
+
+### Install
+
+1. Download **`chatter-calibrator-windows.zip`** from [Releases](../../releases/latest).
+2. Unpack it **entirely** into any folder.
+3. Run **`Запуск калибратора.cmd`** — a window opens; everything else is mouse-driven.
+
+No Python needed: the archive contains a ready-made executable. If you unpacked the sources
+instead, the same launcher finds Python 3.9+ and starts the script version.
+
+> Scripting: `python chatter_cal.py --measure 65 --emit g915 --emit-out config.json` (see `--help`).
+
+### Usage
+
+1. First launch asks for the language — **Russian** or **English**; it is remembered and can be
+   switched any time with the buttons in the top right corner.
+2. Pick a duration (65 seconds is enough) and press **Start measurement**.
+3. Do three tasks: plain text → one-letter blocks → **holds** (`W`, `S`, `A`, `D` held for a second,
+   released, three times each). The hold task is what exposes dropouts.
+4. Read the per-key verdicts and save the config for your filter with the buttons below.
+
+Do not switch to **administrator** windows during the measurement: input there is invisible to any
+user-mode tool, and the result will be empty.
+
+### Where the config goes
+
+**Keyboard Chatter Blocker** — `config.txt` next to `KeyboardChatterBlocker.exe`:
+
+```text
+measure_from: Release
+global_chatter: 40
+key.S: 40
 ```
 
-14 checks, no keyboard and no Windows APIs involved: classification of the three defect types,
-auto-repeat must not be mistaken for chatter, threshold clamping, both config emitters (including
-merging into an existing G915-Stutter-Fix config), CSV round-trip.
+**G915-Stutter-Fix** — `config.json` next to `KeyboardRepeatFilter.exe`; the tool merges into the
+existing file and keeps your other settings:
 
-A demo run needs no hardware:
-
-```bat
-python chatter_cal.py --simulate --report examples/report-example.txt --emit kcb --emit-out examples/kcb-config-example.txt
+```json
+{ "FilterMode": "BlockRelease", "MinRepeatIntervalMs": 40.0,
+  "PerKeyMinRepeatIntervalMs": { "S": 40.0 } }
 ```
 
-## Privacy
+### How the thresholds are chosen
 
-Everything happens locally. The tool never opens a socket, never uploads the recording, and writes
-only the files you name on the command line.
+1. A phantom press counts as chatter when it arrives within **100 ms** of a release.
+2. Presses during a hold never count, so OS auto-repeat (~33 ms) is not mistaken for chatter.
+3. Window = **largest chatter gap + 10 ms**, clamped to **35–80 ms**.
+4. Release hold = **0.6 × window**, clamped to **20–60 ms**.
+5. A key with fewer than **20 presses** is left alone.
+6. The report prints the **narrowest honest repeat**: if it is close to a window, do not apply that
+   window — the switch needs replacing, not tighter filtering.
 
-## Credits and prior art
+### Limitations
 
-* [Keyboard Chatter Blocker](https://github.com/FreneticLLC/KeyboardChatterBlocker) (MIT) — the
-  mature, most used Windows chatter filter; its per-key threshold idea inspired this tool's output
-  format.
-* [G915-Stutter-Fix](https://github.com/lucduguaysita/G915-Stutter-Fix) (MIT) — the same two-mode
-  approach (`BlockRepress` / `BlockRelease`), and a very useful reminder that "held keys let go" is
-  a separate defect from "keys double".
-* Measured reference unit: a Logitech G915 X whose `S` and `Q` chattered at 13–31 ms and dropped
-  holds 20 ms after a release.
+* It does not filter anything: a measuring device plus a config generator.
+* Input aimed at administrator windows is invisible.
+* Injected input (RDP, macros, expanders) is ignored, so remote sessions are not measurable.
+* Raw Input games and kernel anti-cheat are blind to **any** user-mode filter.
+* One keyboard at a time, no per-application profiles.
+* Thresholds come from a one-minute sample; remeasure if the switch keeps wearing.
 
-## License
+---
 
-MIT — see [LICENSE](LICENSE).
+## Благодарности существующим фильтрам / Thanks to the existing filters
+
+Калибратор **не заменяет** эти программы — он готовит для них цифры. Без них этого репозитория не
+было бы. / This tool does **not** replace these projects — it prepares numbers for them.
+
+* **[Keyboard Chatter Blocker](https://github.com/FreneticLLC/KeyboardChatterBlocker)** (MIT) — the
+  mature, most widely used Windows chatter filter: per-key thresholds, measurement modes,
+  auto-disable per program. The per-key idea and the `config.txt` format come from here, and its
+  open issue #12 ("a held WASD key stops registering in games") pointed out that the *release* is a
+  separate problem that needs a different treatment.
+* **[G915-Stutter-Fix](https://github.com/lucduguaysita/G915-Stutter-Fix)** (MIT) — a project born
+  from the very same G915/G915X trouble: two modes (`BlockRepress` / `BlockRelease`), careful scan
+  code handling (otherwise games lose keys) and a heatmap over a keyboard photo. Its "protect held
+  keys" model confirmed the approach, and this tool writes its `config.json`.
+* **ZoserLock/keyboard-unchatter** — the first project whose README said plainly that the key-up can
+  be lost in games and that the user-mode method is not fully solvable. That honesty saved us time.
+
+## Лицензия / License
+
+MIT — см. [LICENSE](LICENSE).

@@ -48,6 +48,10 @@ for _i in range(10):
 NUMERIC = set()               # keys we cannot name for both tools -> report only
 
 
+class Cancelled(Exception):
+    """Raised inside record_phases when the caller asks to stop early."""
+
+
 def key_name(vk):
     name = NAMES.get(vk)
     if name:
@@ -89,9 +93,12 @@ class Recorder(object):
         return rec
 
 
-def measure(seconds_pangram=25.0, seconds_repeats=20.0, seconds_holds=20.0, lang="ru",
-            quiet=False):
-    """Install a low-level keyboard hook for the duration and print what to type."""
+def record_phases(phases, quiet=False, on_phase=None, on_tick=None):
+    """Install the hook and walk through phases [(prompt, seconds)]; return (Recorder, total).
+
+    Used both by the console tool and by the GUI: on_phase(index, prompt, seconds) is called
+    when a phase starts, on_tick(seconds_left) about five times a second.
+    """
     import ctypes
     from ctypes import wintypes
 
@@ -131,47 +138,56 @@ def measure(seconds_pangram=25.0, seconds_repeats=20.0, seconds_holds=20.0, lang
     ref = HOOKPROC(proc)
     hook = user32.SetWindowsHookExW(WH_KEYBOARD_LL, ref, kernel32.GetModuleHandleW(None), 0)
     if not hook:
-        raise SystemExit("Could not install the keyboard hook (error %d)." % ctypes.get_last_error())
+        raise RuntimeError("Не удалось поставить хук клавиатуры (ошибка %d)."
+                           % ctypes.get_last_error())
 
-    prompts = {
-        "ru": ("Type this text, please:  съешь же ещё этих мягких французских булок да выпей чаю",
-               "Now type groups of one letter:  щщщ оооо аааа лллл дддд жжжж ээээ бббб",
-               "Now HOLD keys: press and hold W for a second, release; then S, then A, then D. "
-               "Repeat three times. Do not release early."),
-        "en": ("Type this text, please:  the quick brown fox jumps over the lazy dog",
-               "Now type groups of one letter:  qqq oooo aaaa llll dddd jjjj eeee ssss",
-               "Now HOLD keys: press and hold W for a second, release; then S, then A, then D. "
-               "Repeat three times. Do not release early."),
-    }[lang]
-
-    phases = [(prompts[0], seconds_pangram), (prompts[1], seconds_repeats), (prompts[2], seconds_holds)]
     msg = wintypes.MSG()
     started = time.time()
-    plan = []
-    t0 = 0.0
-    for text, secs in phases:
-        plan.append((t0, t0 + secs, text))
-        t0 += secs
-    total = t0
-
-    def pump_until(offset):
-        while time.time() - started < offset:
-            while user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
-                user32.TranslateMessage(ctypes.byref(msg))
-                user32.DispatchMessageW(ctypes.byref(msg))
-            time.sleep(0.004)
-
+    total = sum(secs for _, secs in phases)
+    offset = 0.0
     try:
-        for begin, end, text in plan:
+        for index, (prompt, seconds) in enumerate(phases):
+            if on_phase:
+                on_phase(index, prompt, seconds)
             if not quiet:
-                print("\n[%5.1f s] %s" % (end - begin, text))
-                print("        go! (%d seconds)" % int(end - begin))
-            pump_until(end)
-            if not quiet:
-                print("        time is up")
+                print("[%4.0f с] %s" % (seconds, prompt))
+            phase_end = offset + seconds
+            last_tick = -1.0
+            while time.time() - started < phase_end:
+                while user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
+                    user32.TranslateMessage(ctypes.byref(msg))
+                    user32.DispatchMessageW(ctypes.byref(msg))
+                left = phase_end - (time.time() - started)
+                if on_tick and abs(left - last_tick) > 0.18:
+                    last_tick = left
+                    if on_tick(max(0.0, left)) is False:
+                        raise Cancelled()
+                time.sleep(0.004)
+            offset = phase_end
     finally:
         user32.UnhookWindowsHookEx(ctypes.c_void_p(hook))
     return rec, total
+
+
+PROMPTS = {
+    "ru": ("Печатай этот текст, не торопись:  съешь же ещё этих мягких французских булок да выпей чаю",
+           "Теперь блоки из одной буквы:  щщщ оооо аааа лллл дддд жжжж ээээ бббб",
+           "Теперь удержания: зажми W и держи секунду, отпусти. Потом так же S, A, D. "
+           "Повтори по три раза, не отпускай раньше времени."),
+    "en": ("Type this text, please:  the quick brown fox jumps over the lazy dog",
+           "Now type groups of one letter:  qqq oooo aaaa llll dddd jjjj eeee ssss",
+           "Now HOLD keys: press and hold W for a second, release; then S, then A, then D. "
+           "Repeat three times. Do not release early."),
+}
+
+
+def measure(seconds_pangram=25.0, seconds_repeats=20.0, seconds_holds=20.0, lang="ru",
+            quiet=False):
+    """Console helper: build the three prompts and record."""
+    prompts = PROMPTS[lang]
+    phases = [(prompts[0], seconds_pangram), (prompts[1], seconds_repeats),
+              (prompts[2], seconds_holds)]
+    return record_phases(phases, quiet=quiet)
 
 
 # --- analysis --------------------------------------------------------------------------------
@@ -295,8 +311,13 @@ def render_report(summary, recs, seconds=None):
     else:
         lines.append("No chatter found: nothing to configure.")
     lines.append("")
-    lines.append("Safety: the narrowest honest repeat measured was %s — the recommended windows "
-                 "stay well below it." % _honest_floor(summary))
+    floor = _honest_floor(summary)
+    if floor:
+        lines.append("Safety: the narrowest honest repeat measured was %s — the recommended "
+                     "windows stay well below it." % floor)
+    else:
+        lines.append("Safety: no honest repeat was captured, so the windows were not checked "
+                     "against real retaps. Repeat the measurement and type some repeats.")
     return "\n".join(lines)
 
 

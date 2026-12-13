@@ -1,6 +1,7 @@
 __pycache__/
 *.pyc
 *.pyo
+settings.json
 # local recordings and reports — keep examples/ only
 session*.csv
 report*.json
