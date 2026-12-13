@@ -1,0 +1,14 @@
+chatter-calibrator 0.1.0 — keyboard measurement report
+Source: recorded events (duration not tracked).
+
+key        presses   dups dropouts    holds chatter max  honest min  verdict
+----------------------------------------------------------------------------
+Q               16      0        8       16     20.0 ms    252.7 ms  hold dropout
+S               56      0        0        0     29.9 ms    200.0 ms  chatter after release
+D               28      0        0        0           -    183.7 ms  healthy
+
+Recommended settings:
+  Q          debounce window 35 ms, release hold 21 ms, protect held keys
+  S          debounce window 40 ms, release hold 24 ms
+
+Safety: the narrowest honest repeat measured was 183.7 ms — the recommended windows stay well below it.

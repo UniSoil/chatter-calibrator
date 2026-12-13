@@ -1,0 +1,50 @@
+{
+  "tool": "chatter-calibrator",
+  "version": "0.1.0",
+  "keys": {
+    "D": {
+      "presses": 28,
+      "dups": 0,
+      "breaks": 0,
+      "short_breaks": 0,
+      "holds": 0,
+      "chatter_count": 0,
+      "chatter_max_ms": null,
+      "chatter_med_ms": null,
+      "honest_min_ms": 183.7
+    },
+    "S": {
+      "presses": 56,
+      "dups": 0,
+      "breaks": 0,
+      "short_breaks": 28,
+      "holds": 0,
+      "chatter_count": 28,
+      "chatter_max_ms": 29.9,
+      "chatter_med_ms": 26.9,
+      "honest_min_ms": 200.0
+    },
+    "Q": {
+      "presses": 16,
+      "dups": 0,
+      "breaks": 8,
+      "short_breaks": 0,
+      "holds": 16,
+      "chatter_count": 8,
+      "chatter_max_ms": 20.0,
+      "chatter_med_ms": 20.0,
+      "honest_min_ms": 252.7
+    }
+  },
+  "recommendations": {
+    "S": {
+      "window_ms": 40,
+      "release_hold_ms": 24
+    },
+    "Q": {
+      "window_ms": 35,
+      "release_hold_ms": 21,
+      "protect_hold": true
+    }
+  }
+}

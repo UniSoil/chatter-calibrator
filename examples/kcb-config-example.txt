@@ -1,0 +1,5 @@
+# Written by chatter-calibrator 0.1.0
+measure_from: Release
+global_chatter: 40
+key.Q: 35
+key.S: 40
