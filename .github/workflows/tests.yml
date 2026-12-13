@@ -59,7 +59,8 @@ jobs:
             $lines += "$hash  $file"
             Write-Host "$hash  $file"
           }
-          $lines | Out-File -Encoding ascii -NoNewline SHA256SUMS.txt
+          $lines | Out-File -Encoding ascii SHA256SUMS.txt
+          Get-Content SHA256SUMS.txt
       - name: attach to release
         uses: softprops/action-gh-release@v2
         with:
