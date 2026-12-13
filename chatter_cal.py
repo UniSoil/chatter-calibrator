@@ -154,8 +154,8 @@ def measure(seconds_pangram=25.0, seconds_repeats=20.0, seconds_holds=20.0, lang
         t0 += secs
     total = t0
 
-    def pump_until(limit):
-        while time.time() - started < limit:
+    def pump_until(offset):
+        while time.time() - started < offset:
             while user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 1):
                 user32.TranslateMessage(ctypes.byref(msg))
                 user32.DispatchMessageW(ctypes.byref(msg))
@@ -166,16 +166,12 @@ def measure(seconds_pangram=25.0, seconds_repeats=20.0, seconds_holds=20.0, lang
             if not quiet:
                 print("\n[%5.1f s] %s" % (end - begin, text))
                 print("        go! (%d seconds)" % int(end - begin))
-            pump_until(started_at(started, end))
+            pump_until(end)
             if not quiet:
                 print("        time is up")
     finally:
         user32.UnhookWindowsHookEx(ctypes.c_void_p(hook))
     return rec, total
-
-
-def started_at(started, offset):
-    return started + offset
 
 
 # --- analysis --------------------------------------------------------------------------------
@@ -306,7 +302,7 @@ def render_report(summary, recs, seconds=None):
 
 def _honest_floor(summary):
     values = [i["honest_min_ms"] for i in summary.values() if i["honest_min_ms"] is not None]
-    return ("%.1f ms" % min(values)) if values else "not measured (no repeats)"
+    return ("%.1f ms" % min(values)) if values else None
 
 
 def write_json_report(path, summary, recs):
