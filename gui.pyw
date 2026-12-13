@@ -14,8 +14,20 @@ import json
 import os
 import sys
 import threading
-import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
+
+try:
+    import tkinter as tk
+    from tkinter import filedialog, messagebox, ttk
+except ImportError:                     # Python без tkinter: объясняем, а не молчим
+    import ctypes
+    ctypes.windll.user32.MessageBoxW(
+        0,
+        "В этом Python нет библиотеки tkinter, окно построить нечем.\n"
+        "Возьми архив с готовой программой или поставь Python с python.org.\n\n"
+        "This Python has no tkinter, so the window cannot be built.\n"
+        "Download the ready-made archive or install Python from python.org.",
+        "Keyboard Calibrator", 0x10)
+    raise SystemExit(1)
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, BASE)
