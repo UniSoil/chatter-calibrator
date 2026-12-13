@@ -33,16 +33,30 @@
 
 Второй дефект не лечит большинство инструментов — поэтому в калибраторе есть задание с удержаниями.
 
-### Установка
+### Установка: выбери один из двух архивов
 
-1. Скачай архив со страницы [Releases](../../releases/latest): **`chatter-calibrator-windows.zip`**.
-2. Распакуй его **целиком** в любую папку (не запускай файл прямо из архива).
-3. Запусти **`Запуск калибратора.cmd`** — откроется окно. Всё, дальше только мышью.
+На странице [Releases](../../releases/latest) лежат два архива. Они делают одно и то же — разница
+только в том, нужен ли Python.
 
-Python не нужен: в архиве лежит готовая программа. Если папка уже распакована, но exe нет —
-лаунчер сам найдёт установленный Python 3.9+ и запустит исходную версию.
+| Архив | Бери, если | Что внутри | Что нужно на компьютере |
+|---|---|---|---|
+| **`chatter-calibrator-windows.zip`** (~11 МБ) | не хочешь ничего устанавливать | готовая программа `chatter-calibrator.exe` + ярлык запуска | ничего |
+| **`chatter-calibrator-source.zip`** (~40 КБ) | Python 3.9+ уже стоит или хочешь видеть код | те же файлы исходниками + тесты | Python 3.9+ |
 
-> Для скриптов есть консольный режим: `python chatter_cal.py --measure 65 --emit kcb --emit-out config.txt`
+**Шаги одинаковые для любого архива:**
+
+1. Скачай выбранный архив.
+2. Распакуй его **целиком** в любую папку (правый клик → «Извлечь всё»). Не запускай файл прямо
+   из архива.
+3. Запусти **`Запуск калибратора.cmd`** — откроется окно калибратора.
+4. Если Windows покажет синее окно «Windows защитила ваш компьютер» — нажми **«Подробнее»**, затем
+   **«Выполнить всё равно»**. Это бывает только с архивом, где exe.
+5. Дальше всё в окне: выбор языка → «Начать замер» → три задания → «Сохранить конфиг».
+
+Лаунчер сам разберётся: если рядом лежит `chatter-calibrator.exe`, он запустит его; если exe нет,
+найдёт установленный Python и запустит исходную версию.
+
+> Тот же калибратор можно гонять из консоли: `python chatter_cal.py --measure 65 --emit kcb --emit-out config.txt`
 > (остальные ключи — `--help`).
 
 ### Как пользоваться
@@ -90,7 +104,7 @@ key.Q: 35
 6. В отчёте всегда печатается **самый быстрый честный повтор**. Если он близко к окну — окно
    применять нельзя, клавиатуре нужен новый переключатель, а не фильтр построже.
 
-### Предупреждение SmartScreen
+### Предупреждение SmartScreen (только для архива с exe)
 
 Программа не подписана платным сертификатом, поэтому Windows может один раз показать синее окно
 «Windows защитила ваш компьютер» или «Неизвестный издатель». Это не вирус: так Windows
@@ -146,16 +160,32 @@ repository is the same measurement, packaged for anyone.
 
 Most tools only fix the first one, which is why the tool has a dedicated hold task.
 
-### Install
+### Install: pick one of two archives
 
-1. Download **`chatter-calibrator-windows.zip`** from [Releases](../../releases/latest).
-2. Unpack it **entirely** into any folder.
-3. Run **`Запуск калибратора.cmd`** — a window opens; everything else is mouse-driven.
+The [Releases](../../releases/latest) page ships two archives. They do the same thing — the only
+difference is whether Python is required.
 
-No Python needed: the archive contains a ready-made executable. If you unpacked the sources
-instead, the same launcher finds Python 3.9+ and starts the script version.
+| Archive | Pick it if | Inside | Needs on the machine |
+|---|---|---|---|
+| **`chatter-calibrator-windows.zip`** (~11 MB) | you do not want to install anything | ready-made `chatter-calibrator.exe` + launcher | nothing |
+| **`chatter-calibrator-source.zip`** (~40 KB) | you already have Python 3.9+, or want to read the code | the same files as sources + tests | Python 3.9+ |
 
-> Scripting: `python chatter_cal.py --measure 65 --emit g915 --emit-out config.json` (see `--help`).
+**The steps are the same for both:**
+
+1. Download the archive you picked.
+2. Unpack it **entirely** into any folder (right click → Extract All). Do not run files straight from
+   the archive.
+3. Run **`Запуск калибратора.cmd`** — the calibrator window opens.
+4. If Windows shows the blue "Windows protected your PC" prompt — click **More info**, then
+   **Run anyway**. This only happens with the exe archive.
+5. Everything else is inside the window: pick a language → Start measurement → three tasks →
+   Save config.
+
+The launcher decides by itself: if `chatter-calibrator.exe` sits next to it, it runs that; otherwise
+it finds the installed Python and runs the source version.
+
+> The same tool works from the console: `python chatter_cal.py --measure 65 --emit g915 --emit-out config.json`
+> (see `--help`).
 
 ### Usage
 
@@ -197,7 +227,7 @@ existing file and keeps your other settings:
 6. The report prints the **narrowest honest repeat**: if it is close to a window, do not apply that
    window — the switch needs replacing, not tighter filtering.
 
-### SmartScreen warning
+### SmartScreen warning (exe archive only)
 
 The executable is not signed with a paid certificate, so Windows may show the blue "Windows
 protected your PC" / "Unknown publisher" prompt once. It is not a virus: this is how Windows treats
