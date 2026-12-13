@@ -50,7 +50,7 @@ This tool measures both and tells you which one your keyboard has, per key.
 * No dependencies, no admin rights, no network calls.
 
 ```bat
-git clone https://github.com/<you>/chatter-calibrator
+git clone https://github.com/UniSoil/chatter-calibrator
 cd chatter-calibrator
 python chatter_cal.py --measure 65
 ```
