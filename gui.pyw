@@ -391,6 +391,16 @@ def only_one_instance():
 def main():
     handle, first = only_one_instance()
     if not first:
+        # Не выходим молча: человек должен понять, почему окно не появилось.
+        try:
+            import ctypes
+            ctypes.windll.user32.MessageBoxW(
+                0,
+                "Калибратор уже запущен — окно на панели задач.\n"
+                "The calibrator is already running — check your taskbar.",
+                "Keyboard Calibrator", 0x40)
+        except Exception:
+            pass
         return 0
     App(load_lang()).mainloop()
     return 0
