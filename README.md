@@ -98,8 +98,8 @@ key.Q: 35
 
 1. Ложное нажатие считается дребезгом, если пришло раньше **100 мс** после отпускания.
 2. Двойной контакт без отпускания (зазор меньше 20 мс) — тоже дребезг.
-3. Окно = **максимальный дребезг + 10 мс**, в границах **35–80 мс**.
-4. Придержка отпускания = **0.6 × окна**, в границах **20–60 мс**.
+3. Окно = **максимальный дребезг + 4 мс**, в границах **28–45 мс** — так, чтобы окно оставалось меньше паузы быстрого честного повтора (у быстрой печати она около 32 мс).
+4. Придержка отпускания = **0.6 × окна**, в границах **15–25 мс**.
 5. Клавиша, на которой меньше **20 нажатий**, не трогается — цифр для решения нет.
 6. В отчёте всегда печатается **самый быстрый честный повтор**. Если он близко к окну — окно
    применять нельзя, клавиатуре нужен новый переключатель, а не фильтр построже.
@@ -221,8 +221,8 @@ existing file and keeps your other settings:
 
 1. A phantom press counts as chatter when it arrives within **100 ms** of a release.
 2. Presses during a hold never count, so OS auto-repeat (~33 ms) is not mistaken for chatter.
-3. Window = **largest chatter gap + 10 ms**, clamped to **35–80 ms**.
-4. Release hold = **0.6 × window**, clamped to **20–60 ms**.
+3. Window = **largest chatter gap + 4 ms**, clamped to **28–45 ms** — narrow enough to stay below fast honest retaps (about 32 ms when typing quickly).
+4. Release hold = **0.6 × window**, clamped to **15–25 ms**.
 5. A key with fewer than **20 presses** is left alone.
 6. The report prints the **narrowest honest repeat**: if it is close to a window, do not apply that
    window — the switch needs replacing, not tighter filtering.

@@ -102,8 +102,8 @@ class RecommendationTests(unittest.TestCase):
     def test_window_is_max_plus_margin(self):
         summary = cal.summarize(cal.classify(timeline(chattering_key("S")).events))
         recs = cal.recommend(summary)
-        self.assertEqual(recs["S"]["window_ms"], 41)          # 31 + 10
-        self.assertEqual(recs["S"]["release_hold_ms"], 25)    # 0.6 * 41
+        self.assertEqual(recs["S"]["window_ms"], 35)          # 31 + 4
+        self.assertEqual(recs["S"]["release_hold_ms"], 21)    # 0.6 * 35
 
     def test_window_is_clamped(self):
         fast = cal.summarize(cal.classify(chattering_key("S", gaps=(0.012,))))

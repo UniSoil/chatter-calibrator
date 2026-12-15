@@ -31,9 +31,9 @@ CHATTER_GAP_MS = 100.0      # release -> press gap below this is suspicious
 HOLD_MIN_MS = 150.0         # a hold longer than this, broken by a release, is a dropout
 DUP_LIMIT_MS = 20.0         # press while already down within this gap = contact bounce
 MIN_PRESSES = 20            # below this per key we refuse to recommend anything
-WINDOW_MIN_MS, WINDOW_MAX_MS = 35, 80
-HOLD_MIN_MS_OUT, HOLD_MAX_MS_OUT = 20, 60
-MARGIN_MS = 10.0
+WINDOW_MIN_MS, WINDOW_MAX_MS = 28, 45
+HOLD_MIN_MS_OUT, HOLD_MAX_MS_OUT = 15, 25
+MARGIN_MS = 4.0
 
 # --- key names (compatible with both target tools) -----------------------------------------
 NAMES = {0x20: "Space", 0x0D: "Return", 0x08: "Back", 0x09: "Tab", 0x1B: "Escape",
@@ -312,18 +312,24 @@ def render_report(summary, recs, seconds=None):
         lines.append("No chatter found: nothing to configure.")
     lines.append("")
     floor = _honest_floor(summary)
-    if floor:
-        lines.append("Safety: the narrowest honest repeat measured was %s — the recommended "
-                     "windows stay well below it." % floor)
-    else:
+    if floor is None:
         lines.append("Safety: no honest repeat was captured, so the windows were not checked "
                      "against real retaps. Repeat the measurement and type some repeats.")
+    else:
+        worst = max([r.get("window_ms", 0) for r in recs.values()] or [0])
+        if worst and worst >= floor:
+            lines.append("WARNING: recommended window %d ms is NOT below the narrowest honest "
+                         "repeat %.1f ms — the filter would swallow fast retaps. Lower "
+                         "window_ms in the config." % (worst, floor))
+        else:
+            lines.append("Safety: the narrowest honest repeat measured was %.1f ms — the "
+                         "largest recommended window (%d ms) stays below it." % (floor, worst))
     return "\n".join(lines)
 
 
 def _honest_floor(summary):
     values = [i["honest_min_ms"] for i in summary.values() if i["honest_min_ms"] is not None]
-    return ("%.1f ms" % min(values)) if values else None
+    return min(values) if values else None
 
 
 def write_json_report(path, summary, recs):
